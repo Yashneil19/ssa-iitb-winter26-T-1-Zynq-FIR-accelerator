@@ -1,0 +1,15 @@
+# accumulator: wrap32
+# name blocks n description
+zeros 1 256 all-zero input, distinct coefficients
+impulse 1 256 impulse 0x7FFF, y[k] should equal h[k]
+max_const_allmax 1 256 x=32767, all h=32767 (wrap_sensitive: sum overflows 32 bits)
+sat_pos 1 256 positive saturation, 2 max taps, x=32767
+sat_neg 1 256 negative saturation, 2 max taps, x=-32768
+sat_negneg 1 256 (-32768)*(-32768) -> positive saturation
+alt_maxmin 1 256 alternating +32767/-32768, alternating h: both saturations
+alt_allmax 1 256 alternating +32767/-32768, all h=32767 (wrap_sensitive)
+rounding 1 256 h[0]=1, values around the 0x4000 rounding edge
+short_n1 1 1 short block, N_SAMPLES=1
+short_n100 1 100 short block, N_SAMPLES=100
+random_sim 100 256 100 random blocks (simulation)
+random_board 1000 256 1000 random blocks (board)

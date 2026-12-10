@@ -1,0 +1,16 @@
+set                 values  PY==EXP  C==EXP   PY==C   
+zeros                  256  ok       ok       ok      
+impulse                256  ok       ok       ok      
+max_const_allmax       256  ok       ok       ok      
+sat_pos                256  ok       ok       ok      
+sat_neg                256  ok       ok       ok      
+sat_negneg             256  ok       ok       ok      
+alt_maxmin             256  ok       ok       ok      
+alt_allmax             256  ok       ok       ok      
+rounding               256  ok       ok       ok      
+short_n1                 1  ok       ok       ok      
+short_n100             100  ok       ok       ok      
+random_sim           25600  ok       ok       ok      
+random_board        256000  ok       ok       ok      
+
+RESULT: ALL SETS BIT-EXACT
