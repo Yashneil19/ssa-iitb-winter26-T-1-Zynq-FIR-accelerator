@@ -127,5 +127,5 @@ Both members confirm that this definition is final.
 
 | Member | Name | Signature | Date |
 |---|---|---|---|
-| A (hardware) | | | |
+| A (hardware) |Garvit Meena |Garvit Meena |19 Dec |
 | B (software) | | | |
