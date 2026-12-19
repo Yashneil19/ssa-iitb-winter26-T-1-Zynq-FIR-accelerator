@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# Build / C
+*.o
+*.out
+*.exe
+
+# Vivado / Vitis generated files
+*.jou
+*.log
+*.str
+*.dmp
+.Xil/
+vivado_pid*.zip
+!results/crosscheck.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | `docs/kernel.md` |
-| Version | 1.0 (Week 1 freeze) |
+| Version | 1.1 (Updated for 36-bit exact accumulator) |
 | Status | **Frozen when both members sign** (see the end of this file) |
 | Companion documents | `docs/regmap.md`, `vectors/manifest.txt` |
 
@@ -15,9 +15,9 @@ This document defines the computation exactly, so that the Python model, the C r
 |---|---|---|
 | Input sample `x[n]` | 16-bit signed integer, two's complement | range -32768 to 32767 |
 | Coefficient `h[k]`, k = 0..15 | 16-bit signed, Q1.15 | real value = integer / 32768 |
-| Product `h[k] * x[n-k]` | 32-bit signed | the largest magnitude is 2^30, so it always fits |
-| Accumulator | **32-bit signed, wraps** (see section 4) | |
-| Output `y[n]` | 16-bit signed integer | saturated |
+| Product `h[k] * x[n-k]` | 32-bit signed | largest magnitude is 2^30, always fits |
+| Accumulator | **36-bit signed, exact** (see section 4) | range -2^35 to 2^35 - 1, no overflow |
+| Output `y[n]` | 16-bit signed integer | saturated at output only |
 
 ## 2. Equation
 
@@ -35,25 +35,26 @@ y[n] = saturate16( ( sum_{k=0..15} h[k] * x[n-k]  +  0x4000 ) >> 15 )
 For each output sample `n`:
 
 1. Form the 16 products `p[k] = h[k] * x[n-k]` as 32-bit signed values. Terms with `n-k < 0` are 0.
-2. Sum the 16 products in a 32-bit signed accumulator (two's complement wraparound, section 4).
-3. Add `0x4000`, again in 32 bits with wraparound.
-4. Shift right arithmetically by 15. The result is a signed value in the range -65536 to 65535.
+2. Sign-extend the products and sum all 16 terms in a 36-bit signed accumulator (exact, no intermediate saturation or wraparound, section 4).
+3. Add `0x4000` in 36 bits (exact; the maximum value `2^34 + 16384` fits comfortably in 36-bit signed).
+4. Shift right arithmetically by 15. The result is a signed value in the range -524272 to 524288 (21 significant bits).
 5. Saturate to -32768 to 32767. This is `y[n]`.
 
 ## 4. Accumulator rule (decision)
 
-**The 32-bit accumulator wraps in two's complement.** There is no intermediate saturation and no wider accumulator. The same rule applies in the Python model, the C reference and the RTL.
+**The accumulator is 36-bit signed and exact, with saturation applied only at the 16-bit output.** There is no intermediate saturation and no wraparound. The same rule applies in the Python model, the C reference and the RTL.
 
-Why this needs writing down: the sum of 16 products can reach 16 x 2^30 = 2^34, which does not fit in 32 bits. With full-range coefficients the sum can overflow, and the wrapped value is then shifted and saturated like any other. The spec says "the sum is held in 32 bits", and this is the literal reading.
+Why 36 bits: each product `h[k] * x[n-k]` can reach `(-32768) * (-32768) = +2^30`. Summing 16 such products gives a worst-case value of `16 * 2^30 = +2^34` (and `2^34 + 0x4000` after adding the rounding constant). A 35-bit signed integer tops out at `2^34 - 1`, so 36 bits signed (`-2^35` to `2^35 - 1`) is the minimum signed width that guarantees exact accumulation for every possible input and coefficient combination.
 
-Consequences you should know about:
+Revision note: v1.0 used a 32-bit wrapping accumulator based on a literal reading of the initial wording. Following mentor review, the specification was updated to a 36-bit exact accumulator with output-only saturation.
 
-- Using all 16 taps at maximum value with a maximum constant input does **not** produce a clean saturated output. The first outputs saturate, then the wrapped sum gives other values. The vector set `max_const_allmax` captures this, and `alt_allmax` does the same for alternating input. Both are labelled `wrap_sensitive`.
-- The sets `sat_pos`, `sat_neg`, `sat_negneg` and `alt_maxmin` keep the sum inside 32 bits, so they give the same result under any accumulator rule.
-- Typical filters have coefficients that sum to about 1.0 or less, so overflow does not happen in normal use.
+Consequences:
 
-> **Decision status:** wrap32 is implemented in both golden models and verified by `results/crosscheck.log`. Confirmed with mentor: ____ (date / initials).
-> If the rule ever changes, regenerate the vectors with `gen_vectors.py --acc ...` and rerun `crosscheck.py`.
+- Full-range inputs and coefficients (`max_const_allmax`) never wrap inside the accumulator; after the first sample, every output saturates cleanly to `32767`.
+- `alt_allmax` also accumulates exactly without 32-bit wraparound.
+- The sets `sat_pos`, `sat_neg`, `sat_negneg` and `alt_maxmin` stay within 32 bits as before and produce clean saturated outputs.
+
+> **Decision status:** `exact36` is implemented in both golden models (`scripts/golden.py` and `sw/fir_ref.c`), all vectors are regenerated, and bit-exact agreement is verified in `results/crosscheck.log`.
 
 ## 5. Tap order and state
 
@@ -69,21 +70,21 @@ Consequences you should know about:
 
 ## 7. RTL implementation notes (non-normative)
 
-- Declare the products and accumulator as `signed [31:0]`. Natural 32-bit truncation gives the wraparound.
-- Add `32'sh0000_4000`, then use `>>> 15`.
-- The shifted value has 17 significant bits. Saturate by testing it against 32767 and -32768.
-- If you pipeline the adder tree, make sure every stage keeps the signed 32-bit width. Do not let the tool widen it.
+- Declare each product as `signed [31:0]` and sign-extend to `signed [35:0]` for the adder tree and accumulator.
+- Add `36'sh00000_4000`, then use `>>> 15`.
+- The shifted value has 21 significant bits (range -524272 to 524288). Saturate by comparing against `32767` and `-32768`.
+- Keep the full 36-bit signed width across all adder tree stages (or use the 48-bit accumulator inside DSP48 slices, which provides ample headroom).
 
 ## 8. Reference implementations
 
-Python (`scripts/golden.py`) and C (`sw/fir_ref.c`) must give the same results. The C version accumulates in `uint32_t` to avoid signed-overflow undefined behaviour:
+Python (`scripts/golden.py`) and C (`sw/fir_ref.c`) must produce identical results. The C reference uses `int64_t` so the 36-bit signed sum is computed without overflow:
 
 ```c
-uint32_t acc = 0;
+int64_t acc = 0;
 for (int k = 0; k < 16; k++)
     if (i - k >= 0)
-        acc += (uint32_t)((int32_t)h[k] * x[i - k]);
-int32_t s = (int32_t)(acc + 0x4000u) >> 15;   /* arithmetic shift on the target compiler */
+        acc += (int64_t)h[k] * (int64_t)x[i - k];
+int64_t s = (acc + 0x4000LL) >> 15;
 y[i] = (s > 32767) ? 32767 : (s < -32768) ? -32768 : (int16_t)s;
 ```
 
@@ -91,7 +92,7 @@ y[i] = (s > 32767) ? 32767 : (s < -32768) ? -32768 : (int16_t)s;
 
 **Impulse.** Take `x[0] = 32767`, all other `x = 0`, and `h = [1000, -2000, 3000, -4000, ...]`. Then `y[k]` equals `h[k]` exactly (`1000, -2000, 3000, -4000, 5000, -6000, ...`) while `|h[k]| < 16384`. This checks tap order and sign.
 
-**Rounding (h[0] = 1, all other taps 0).** Here `y = (x + 16384) >> 15`:
+**Rounding (`h[0] = 1`, all other taps 0).** Here `y = (x + 16384) >> 15`:
 
 | x | y |
 |---|---|
@@ -100,9 +101,9 @@ y[i] = (s > 32767) ? 32767 : (s < -32768) ? -32768 : (int16_t)s;
 | -16384 | 0 |
 | -16385 | -1 |
 
-**Saturation without overflow.** Take `h = [32767, 32767, 0, ...]` and `x = 32767` constant. Then `y = 32766, 32767, 32767, ...`. For `n = 0` the sum is `32767^2 = 1073676289`, giving 32766 (no saturation). For `n = 1` the sum is `2147352578` (still below 2^31), shifting gives 65532, and that saturates to 32767.
+**Saturation within 32 bits.** Take `h = [32767, 32767, 0, ...]` and `x = 32767` constant. Then `y = 32766, 32767, 32767, ...`. For `n = 0` the sum is `32767^2 = 1073676289`, giving `32766` (no saturation). For `n = 1` the sum is `2147352578`, shifting gives `65532`, and output saturation clamps it to `32767`.
 
-**Wraparound.** Take all 16 coefficients equal to 32767 and `x = 32767` constant. Then `y = 32766, 32767, -32768, -8, ...`. At `n = 2` the true sum `3221028867` exceeds 2^31, so it wraps to a negative number, and the result saturates to -32768.
+**Full-scale 16-tap saturation (36-bit exact).** Take all 16 coefficients equal to `32767` and `x = 32767` constant (`max_const_allmax`). Then `y = 32766, 32767, 32767, ...`. At `n = 2` the sum `3221028867` exceeds 32-bit signed, and at steady state (`n >= 15`) it reaches `17178820624` (`< 2^34`). The 36-bit accumulator holds every sum without wrapping, so all outputs for `n >= 1` saturate cleanly to `32767`.
 
 ## 10. Test vector sets
 
@@ -116,7 +117,7 @@ Generated by `scripts/gen_vectors.py`, listed in `vectors/manifest.txt`.
 | `alt_maxmin` | alternating extremes, saturation in both directions |
 | `rounding` | the `0x4000` rounding edge |
 | `short_n1`, `short_n100` | `N_SAMPLES` below 256, cleared state |
-| `max_const_allmax`, `alt_allmax` | literal spec cases, `wrap_sensitive` |
+| `max_const_allmax`, `alt_allmax` | full-scale 16-tap sums exceeding 32 bits (exact 36-bit accumulation) |
 | `random_sim` | 100 random blocks (simulation) |
 | `random_board` | 1000 random blocks (board) |
 
