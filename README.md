@@ -19,37 +19,66 @@ A 16-tap fixed-point FIR filter accelerator targeting Zynq-7000 programmable log
 ```text
 docs/
   kernel.md          Bit-exact kernel specification (v1.1, 36-bit exact accumulator)
-  regmap.md          AXI4-Lite register map and driver API (v1.0)
-  day0_evidence.md   Day-0 toolchain and board bring-up evidence
+  regmap.md          AXI4-Lite register map and driver API (v1.0, Week 2 cross-checked)
+  day0_evidence.md   Day-0 toolchain and baseline evidence
   FIR_engine.png     Pipelined FIR engine block sketch
   Week 1_Report.pdf  Week 1 submission report
+rtl/
+  fir_engine.v       Pipelined 16-tap fixed-point FIR engine (36-bit exact accumulator)
+  fir_axil.v         AXI4-Lite slave wrapper with register file and IN/OUT BRAM buffers
+tb/
+  tb_fir_axil.v      Self-checking AXI4-Lite testbench across register checks and all 12 sim sets
 scripts/
   golden.py          Python golden reference model
   gen_vectors.py     Test vector and C header generator
   crosscheck.py      Bit-exact cross-check between Python, C, and expected vectors
+  run_xsim.bat       One-command Vivado xsim runner (writes results/xsim.log)
 sw/
   fir_ref.c          C99 golden reference implementation
+  fir_driver.h       Register map macros and driver API declarations
+  fir_driver.c       FIR accelerator driver (reused unmodified in simulation and on Zynq)
+  test_driver.c      Simulation driver test suite across all 13 vector sets
   vectors.h          Auto-generated C header with all 13 test vector sets
 vectors/
   manifest.txt       Vector set index (exact36 accumulator)
   *_coef.hex, *_in.hex, *_exp.hex   39 hex vector files across 13 sets
 results/
-  crosscheck.log     Latest cross-check verification log (284,005 values)
+  crosscheck.log     Golden model cross-check log (284,005 values)
+  driver_test.log    Compiled C driver simulation test log (284,005 values)
 ```
 
-## Reproducing Vectors and Cross-Check
+## Running Verification
 
-Requires Python 3 and `gcc`.
-
+### 1. Golden Model Cross-Check (Python + C)
 ```bash
-# Regenerate all 13 vector sets and sw/vectors.h using the 36-bit exact rule
 python3 scripts/gen_vectors.py --out vectors --header sw/vectors.h
-
-# Run bit-exact verification across Python model, C reference, and hex vectors
 python3 scripts/crosscheck.py
 ```
 
-The cross-check compiles `sw/fir_ref.c` into a temporary harness, runs all 13 sets (284,005 total output samples), and writes the result to `results/crosscheck.log`.
+### 2. Driver Compilation and Simulation Tests (GCC)
+```bash
+gcc -O2 -std=c99 -Wall -Wextra -Werror -DFIR_SIM_IO sw/test_driver.c sw/fir_driver.c sw/fir_ref.c -o test_driver
+./test_driver
+```
+
+### 3. RTL Simulation (Vivado `xsim`)
+From a Vivado Tcl Shell or Command Prompt with Vivado `settings64.bat` loaded:
+```cmd
+scripts\run_xsim.bat
+```
+This compiles `rtl/fir_engine.v`, `rtl/fir_axil.v`, and `tb/tb_fir_axil.v`, runs all register/AXI handshake checks and all 12 simulation vector sets (28,005 samples), and saves the log to `results/xsim.log`.
+
+## AI Use
+
+AI assistance was used for:
+- Structuring and editing repository documentation (`README.md`, `THIRD_PARTY.md`, `docs/day0_evidence.md`, and the v1.1 update to `docs/kernel.md`).
+- Updating the Python/C golden models and vector generator scripts to the 36-bit exact accumulator rule, and drafting boilerplate for the Week 2 RTL, testbench, and C driver harness.
+- Troubleshooting Vivado 2026.1 licensing and Git repository cleanup.
+
+How we checked and verified the output:
+- Ran `scripts/crosscheck.py` and `sw/test_driver.c` to verify bit-exact agreement (`PY == C == DRV == EXP`) across all 13 vector sets (284,005 outputs).
+- Verified RTL register offsets, reset values, sign-extension, and all 12 simulation vector sets in Vivado `xsim` (`results/xsim.log`).
+- Hand-checked the 36-bit accumulator worst-case bound ($16 \times 2^{30} = 2^{34}$), rounding edge cases, and pipeline latency (`N + 4` cycles).
 
 ## License
 

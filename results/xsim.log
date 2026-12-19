@@ -1,0 +1,44 @@
+#-----------------------------------------------------------
+# xsim v2026.2 (64-bit)
+# SW Build 6713330 on Sat Nov 07 01:26:36 MST 2026
+# IP Build 6713107 on Fri Nov 06 12:30:50 MST 2026
+# SharedData Build 6713030 on Mon Nov 09 13:08:47 MST 2026
+# Start of session at: Sat Dec 19 12:19:15 2026
+# Process ID         : 29132
+# Current directory  : C:/Users/garvi/Desktop/ssa-iitb-winter26-T-1-Zynq-FIR-accelerator
+# Command line       : xsim.exe -log results\xsim.log -mode tcl -source {xsim.dir/sim_fir/xsim_script.tcl}
+# Log file           : C:/Users/garvi/Desktop/ssa-iitb-winter26-T-1-Zynq-FIR-accelerator/results/xsim.log
+# Journal file       : C:/Users/garvi/Desktop/ssa-iitb-winter26-T-1-Zynq-FIR-accelerator\xsim.jou
+# Running On         : garvlenovo
+# Platform           : Windows 11
+# Operating System   : 26320
+# Processor Detail   : AMD Ryzen 5 7235HS                             
+# CPU Frequency      : 3194 MHz
+# CPU Physical cores : 4
+# CPU Logical cores  : 8
+# Host memory        : 25439 MB
+# Swap memory        : 25769 MB
+# Total Virtual      : 51209 MB
+# Available Virtual  : 30607 MB
+#-----------------------------------------------------------
+source xsim.dir/sim_fir/xsim_script.tcl
+# xsim {sim_fir} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS  register_and_axi_checks
+PASS                             zeros blocks=  1  n=256  cycles=260
+PASS                           impulse blocks=  1  n=256  cycles=260
+PASS                  max_const_allmax blocks=  1  n=256  cycles=260
+PASS                           sat_pos blocks=  1  n=256  cycles=260
+PASS                           sat_neg blocks=  1  n=256  cycles=260
+PASS                        sat_negneg blocks=  1  n=256  cycles=260
+PASS                        alt_maxmin blocks=  1  n=256  cycles=260
+PASS                        alt_allmax blocks=  1  n=256  cycles=260
+PASS                          rounding blocks=  1  n=256  cycles=260
+PASS                          short_n1 blocks=  1  n=  1  cycles=5
+PASS                        short_n100 blocks=  1  n=100  cycles=104
+PASS                        random_sim blocks=100  n=256  cycles=260
+RESULT: ALL RTL SIMULATION TESTS PASSED
+$finish called at time : 2895555 ns : File "C:/Users/garvi/Desktop/ssa-iitb-winter26-T-1-Zynq-FIR-accelerator/tb/tb_fir_axil.v" Line 292
+exit
+INFO: [Common 17-206] Exiting xsim at Sat Dec 19 12:19:17 2026...

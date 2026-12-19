@@ -1,0 +1,16 @@
+set                blocks    n  DRV==EXP DRV==REF cycles
+zeros                   1  256  ok       ok       260
+impulse                 1  256  ok       ok       260
+max_const_allmax        1  256  ok       ok       260
+sat_pos                 1  256  ok       ok       260
+sat_neg                 1  256  ok       ok       260
+sat_negneg              1  256  ok       ok       260
+alt_maxmin              1  256  ok       ok       260
+alt_allmax              1  256  ok       ok       260
+rounding                1  256  ok       ok       260
+short_n1                1    1  ok       ok       5
+short_n100              1  100  ok       ok       104
+random_sim            100  256  ok       ok       260
+random_board         1000  256  ok       ok       260
+
+RESULT: ALL DRIVER SIMULATION TESTS PASSED

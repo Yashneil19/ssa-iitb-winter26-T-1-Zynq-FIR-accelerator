@@ -8,15 +8,22 @@ __pycache__/
 *.o
 *.out
 *.exe
+test_driver
 
-# Vivado / Vitis generated files
+# Vivado / Vitis / xsim generated files
 *.jou
 *.log
 *.str
 *.dmp
+*.pb
+*.wdb
 .Xil/
+xsim.dir/
 vivado_pid*.zip
+webtalk*
 !results/crosscheck.log
+!results/driver_test.log
+!results/xsim.log
 
 # OS / Editor
 .DS_Store

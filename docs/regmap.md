@@ -167,17 +167,17 @@ Fill this in at the end of Week 2 (RTL) and Week 3 (board). Every row must read 
 
 | Item | Document | RTL (`rtl/`) | Driver (`sw/`) |
 |---|---|---|---|
-| `CTRL` offset and bits | 0x000, [0] START, [1] SOFT_RESET | | |
-| `STATUS` offset and bits | 0x004, [0] BUSY, [1] DONE, [2] ERROR | | |
-| `N_SAMPLES` offset, reset | 0x008, 256 | | |
-| `ID` offset, value | 0x00C, 0xF1A00101 | | |
-| `COEF` base, stride, reset | 0x010, 4, 0 | | |
-| `CYCLES` offset | 0x050 | | |
-| `IN_BUF` base | 0x400 | | |
-| `OUT_BUF` base | 0x800 | | |
-| Sign extension on `COEF`, `OUT_BUF` reads | yes | | |
-| `START` while busy | ERROR set, start ignored | | |
-| `DONE` cleared by | next accepted start | | |
+| `CTRL` offset and bits | 0x000, [0] START, [1] SOFT_RESET | match | match |
+| `STATUS` offset and bits | 0x004, [0] BUSY, [1] DONE, [2] ERROR | match | match |
+| `N_SAMPLES` offset, reset | 0x008, 256 | match | match |
+| `ID` offset, value | 0x00C, 0xF1A00101 | match | match |
+| `COEF` base, stride, reset | 0x010, 4, 0 | match | match |
+| `CYCLES` offset | 0x050 | match | match |
+| `IN_BUF` base | 0x400 | match | match |
+| `OUT_BUF` base | 0x800 | match | match |
+| Sign extension on `COEF`, `OUT_BUF` reads | yes | match | match |
+| `START` while busy | ERROR set, start ignored | match | match |
+| `DONE` cleared by | next accepted start | match | match |
 
 ## 9. Sign-off (interface freeze)
 
@@ -185,5 +185,5 @@ Both members agree that this register map is final. Commit with the message `Fre
 
 | Member | Name | Signature | Date |
 |---|---|---|---|
-| A (hardware) | | | |
+| A (hardware) |Garvit Meena | Garvit Meena  |19 Dec |
 | B (software) | | | |
