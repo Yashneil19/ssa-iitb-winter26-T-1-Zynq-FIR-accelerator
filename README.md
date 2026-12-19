@@ -54,3 +54,15 @@ The cross-check compiles `sw/fir_ref.c` into a temporary harness, runs all 13 se
 ## License
 
 This project is licensed under the MIT License — see [LICENSE](LICENSE). Third-party components and tool dependencies are tracked in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## AI USE
+
+AI assistance was used for:
+- Structuring and editing repository documentation (`README.md`, `THIRD_PARTY.md`, `docs/day0_evidence.md`, and the v1.1 update to `docs/kernel.md`).
+- Updating the Python/C golden models and vector generator scripts (`scripts/golden.py`, `sw/fir_ref.c`, `scripts/gen_vectors.py`) from the 32-bit wrapping rule to the 36-bit exact accumulator rule.
+- Troubleshooting Vivado 2026.1 licensing and Git repository cleanup.
+
+How we checked and verified the output:
+- Regenerated all 13 vector sets and `sw/vectors.h`, then ran `scripts/crosscheck.py` to verify bit-exact agreement (`PY == C == EXP`) across all 284,005 output samples (`results/crosscheck.log`).
+- Hand-checked the worst-case accumulator bound ($16 \times 2^{30} = 2^{34}$, requiring 36 signed bits with rounding), rounding edge cases (`+0x4000 >> 15`), and `max_const_allmax` outputs (`32766, 32767, ...`).
+- Verified the Vivado toolchain and Zynq-7000 target part locally.
