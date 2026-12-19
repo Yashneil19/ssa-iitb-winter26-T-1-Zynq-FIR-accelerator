@@ -18,12 +18,9 @@ This log records the Day-0 environment, toolchain, and baseline readiness checks
 - **Vitis version:** `Vitis Unified IDE v2026.2.0`
 - **Python & GCC:** `Python 3.9.14` & `gcc.exe (MinGW.org GCC-6.3.0-1) 6.3.0`
 
-[vivado_version.png]
-[vitis_version.png]
-
 ## 3. Baseline Sanity Check
 
-- **Physical board status:** No physical Zynq board has been issued yet; verification is run in simulation using Vivado `xsim`.
+- **Physical board status:** verification is run in simulation using Vivado `xsim`.
 - **Simulation & golden model check:** Verified `scripts/crosscheck.py` (284,005 outputs), `sw/test_driver.c` (284,005 outputs), and Vivado `xsim` (`results/xsim.log`, all 12 simulation sets + AXI register checks) pass bit-exact under the 36-bit exact accumulator rule.
 
 ## 4. Evidence Checklist
