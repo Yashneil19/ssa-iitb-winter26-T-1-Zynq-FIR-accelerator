@@ -186,4 +186,4 @@ Both members agree that this register map is final. Commit with the message `Fre
 | Member | Name | Signature | Date |
 |---|---|---|---|
 | A (hardware) |Garvit Meena | Garvit Meena  |19 Dec |
-| B (software) | | | |
+| B (software) |Yashneil Rawat |Yashneil Rawat | 19 Dec|
