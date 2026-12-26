@@ -68,6 +68,24 @@ scripts\run_xsim.bat
 ```
 This compiles `rtl/fir_engine.v`, `rtl/fir_axil.v`, and `tb/tb_fir_axil.v`, runs all register/AXI handshake checks and all 12 simulation vector sets (28,005 samples), and saves the log to `results/xsim.log`.
 
+## Work Division
+
+| # | Work | Done by |
+|---|------|---------|
+| 1 | Day-0 toolchain setup (Vivado, Vitis, device and DSP check) and evidence log | Yashneil |
+| 2 | Kernel definition document, including the move to a 36-bit accumulator | Garvit |
+| 3 | AXI4-Lite register map and driver API document | Garvit |
+| 4 | FIR engine sketch | Yashneil |
+| 5 | Python golden model and C reference filter | Yashneil |
+| 6 | Test vector and C header generator, with the 13 vector sets | Yashneil |
+| 7 | Cross-check of Python, C and expected outputs | Yashneil |
+| 8 | FIR engine RTL (pipelined, 16 taps) | Garvit |
+| 9 | AXI4-Lite slave, registers and input/output buffers (RTL) | Garvit |
+| 10 | Self-checking testbench, xsim run script and simulation log | Yashneil |
+| 11 | C driver (header and source) | Garvit |
+| 12 | Driver test suite and test log | Yashneil |
+| 13 | Repository documentation (README, third-party list, license, AI use statement) | Garvit |
+
 ## AI Use
 
 AI assistance was used for:
