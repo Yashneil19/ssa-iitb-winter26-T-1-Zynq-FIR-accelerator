@@ -136,7 +136,7 @@ For another block, repeat steps 3 to 6. The filter state is cleared by hardware 
 | `fir_run(base, in, out, n)` | `fir_load`, `fir_start`, poll `STATUS` with timeout, `fir_read` |
 | (measurement) | reads `CYCLES` |
 
-## 7. C definitions (copy into `sw/fir_driver.h`)
+## 7. C definitions (`sw/fir_driver.h`)
 
 ```c
 #define FIR_ID_VALUE        0xF1A00101u
