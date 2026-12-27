@@ -81,8 +81,8 @@ This compiles `rtl/fir_engine.v`, `rtl/fir_axil.v`, and `tb/tb_fir_axil.v`, runs
 | 7 | Cross-check of Python, C and expected outputs | Yashneil |
 | 8 | FIR engine RTL (pipelined, 16 taps) | Garvit |
 | 9 | AXI4-Lite slave, registers and input/output buffers (RTL) | Garvit |
-| 10 | Self-checking testbench, xsim run script and simulation log | Yashneil |
-| 11 | C driver (header and source) | Garvit |
+| 10 | Self-checking testbench, xsim run script and simulation log | Garvit |
+| 11 | C driver (header and source) | Yashneil |
 | 12 | Driver test suite and test log | Yashneil |
 | 13 | Repository documentation (README, third-party list, license, AI use statement) | Garvit |
 
