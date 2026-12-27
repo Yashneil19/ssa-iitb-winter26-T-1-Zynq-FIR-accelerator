@@ -46,8 +46,6 @@ For each output sample `n`:
 
 Why 36 bits: each product `h[k] * x[n-k]` can reach `(-32768) * (-32768) = +2^30`. Summing 16 such products gives a worst-case value of `16 * 2^30 = +2^34` (and `2^34 + 0x4000` after adding the rounding constant). A 35-bit signed integer tops out at `2^34 - 1`, so 36 bits signed (`-2^35` to `2^35 - 1`) is the minimum signed width that guarantees exact accumulation for every possible input and coefficient combination.
 
-Revision note: v1.0 used a 32-bit wrapping accumulator based on a literal reading of the initial wording. Following mentor review, the specification was updated to a 36-bit exact accumulator with output-only saturation.
-
 Consequences:
 
 - Full-range inputs and coefficients (`max_const_allmax`) never wrap inside the accumulator; after the first sample, every output saturates cleanly to `32767`.
