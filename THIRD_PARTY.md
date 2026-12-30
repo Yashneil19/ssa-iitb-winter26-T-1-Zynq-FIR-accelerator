@@ -1,6 +1,6 @@
 # Third-Party Components and Tool Dependencies
 
-No third-party source code is vendored in this repository at the current stage (Week 1).
+No third-party source code is vendored in this repository at the current stage (Week 3).
 
 ## Host Tools and Standard Libraries Used
 
@@ -9,7 +9,7 @@ No third-party source code is vendored in this repository at the current stage (
 | Python 3 Standard Library | `scripts/golden.py`, `scripts/gen_vectors.py`, `scripts/crosscheck.py` | PSF License |
 | GCC / C99 Standard Library | Compiling and verifying `sw/fir_ref.c` | GPLv3 with GCC Runtime Library Exception |
 
-## Planned Target Platform Dependencies (Week 2+)
+## Target Platform Dependencies (Week 2+; used in Week 3 for the build and board test)
 
 | Component | Planned Usage | License / Terms |
 |---|---|---|
