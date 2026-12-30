@@ -179,6 +179,8 @@ Fill this in at the end of Week 2 (RTL) and Week 3 (board). Every row must read 
 | `START` while busy | ERROR set, start ignored | match | match |
 | `DONE` cleared by | next accepted start | match | match |
 
+Week 3 verification: every row above was re-checked against the RTL (`rtl/fir_axil.v`) and the driver (`sw/fir_driver.h`) on 30 Dec 2026. The RTL passes the register checks and all 13 vector sets in Vivado `xsim` (`results/xsim.log`), including 1000 random blocks. No register offset or reset value changed after the Week 1 freeze.
+
 ## 9. Sign-off (interface freeze)
 
 Both members agree that this register map is final. Commit with the message `Freeze register map v1.0`.
