@@ -154,9 +154,9 @@ module tb_fir_axil;
         end
     endtask
 
-    reg [15:0] vec_coef [0:1599];
-    reg [15:0] vec_in   [0:25599];
-    reg [15:0] vec_exp  [0:25599];
+    reg [15:0] vec_coef [0:15999];
+    reg [15:0] vec_in   [0:255999];
+    reg [15:0] vec_exp  [0:255999];
 
     task run_vecset;
         input [255:0] name;
@@ -165,7 +165,7 @@ module tb_fir_axil;
         input [511:0] f_exp;
         input integer blocks;
         input integer n;
-        integer b, i, mismatches;
+        integer b, i, mismatches, blk_bad, blocks_ok;
         reg [31:0] rd, cyc;
         reg [15:0] exp_v;
         reg [31:0] exp_sext;
@@ -174,6 +174,7 @@ module tb_fir_axil;
             $readmemh(f_in,   vec_in);
             $readmemh(f_exp,  vec_exp);
             mismatches = 0;
+            blocks_ok  = 0;
 
             axi_write(REG_N_SAMPLES, n, 2'd0);
 
@@ -193,6 +194,7 @@ module tb_fir_axil;
                 end
 
                 axi_read(REG_CYCLES, cyc);
+                blk_bad = 0;
 
                 for (i = 0; i < n; i = i + 1) begin
                     axi_read(REG_OUT_BASE + (i << 2), rd);
@@ -204,20 +206,29 @@ module tb_fir_axil;
                                      name, b, i, rd, exp_sext);
                         end
                         mismatches = mismatches + 1;
+                        blk_bad    = blk_bad + 1;
                     end
                 end
+                if (blk_bad == 0) blocks_ok = blocks_ok + 1;
             end
 
             if (mismatches == 0) begin
-                $display("PASS  %-18s blocks=%3d  n=%3d  cycles=%0d", name, blocks, n, cyc);
+                $display("PASS  %-18s blocks=%4d/%4d  n=%3d  cycles=%0d", name, blocks_ok, blocks, n, cyc);
             end else begin
-                $display("FAIL  %-18s mismatches=%0d", name, mismatches);
+                $display("FAIL  %-18s blocks_ok=%0d/%0d mismatches=%0d", name, blocks_ok, blocks, mismatches);
                 total_errors = total_errors + mismatches;
             end
         end
     endtask
 
     reg [31:0] rval;
+
+    // Watchdog: a hung AXI handshake must fail the run instead of stalling it.
+    initial begin
+        #200_000_000;
+        $display("FAIL: simulation watchdog timeout (possible AXI hang)");
+        $fatal(1);
+    end
 
     initial begin
         total_errors = 0;
@@ -282,6 +293,7 @@ module tb_fir_axil;
         run_vecset("short_n1",         "vectors/short_n1_coef.hex",         "vectors/short_n1_in.hex",         "vectors/short_n1_exp.hex",         1, 1);
         run_vecset("short_n100",       "vectors/short_n100_coef.hex",       "vectors/short_n100_in.hex",       "vectors/short_n100_exp.hex",       1, 100);
         run_vecset("random_sim",       "vectors/random_sim_coef.hex",       "vectors/random_sim_in.hex",       "vectors/random_sim_exp.hex",       100, 256);
+        run_vecset("random_board",     "vectors/random_board_coef.hex",     "vectors/random_board_in.hex",     "vectors/random_board_exp.hex",     1000, 256);
 
         if (total_errors == 0) begin
             $display("RESULT: ALL RTL SIMULATION TESTS PASSED");
